@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head>
+    <title>거래 내역</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-list-check text-primary"></i> 거래 내역</h1>
+        <div class="action-buttons">
+            <a th:href="@{/transactions/new(type='INCOME')}" class="btn btn-success">
+                <i class="bi bi-plus-circle me-1"></i>수입 등록
+            </a>
+            <a th:href="@{/transactions/new(type='EXPENSE')}" class="btn btn-danger">
+                <i class="bi bi-dash-circle me-1"></i>지출 등록
+            </a>
+        </div>
+    </div>
+
+    <div class="month-nav">
+        <a th:href="@{/transactions(year=${prevYear}, month=${prevMonth})}" class="btn btn-outline-primary">
+            <i class="bi bi-chevron-left"></i> 이전
+        </a>
+        <span class="current-month">
+            <i class="bi bi-calendar3 me-2"></i>
+            <span th:text="${year} + '년 ' + ${month} + '월'"></span>
+        </span>
+        <a th:href="@{/transactions(year=${nextYear}, month=${nextMonth})}" class="btn btn-outline-primary">
+            다음 <i class="bi bi-chevron-right"></i>
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive" th:if="${!transactions.isEmpty()}">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th><i class="bi bi-calendar-event me-1"></i>날짜</th>
+                            <th><i class="bi bi-arrow-left-right me-1"></i>구분</th>
+                            <th><i class="bi bi-tag me-1"></i>카테고리</th>
+                            <th><i class="bi bi-chat-text me-1"></i>내용</th>
+                            <th class="text-end"><i class="bi bi-currency-exchange me-1"></i>금액</th>
+                            <th><i class="bi bi-person me-1"></i>기록자</th>
+                            <th class="text-center"><i class="bi bi-gear me-1"></i>관리</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="tx : ${transactions}">
+                            <td th:text="${#temporals.format(tx.date, 'MM/dd (E)')}"></td>
+                            <td>
+                                <span th:class="${tx.type.name() == 'INCOME' ? 'badge badge-income' : 'badge badge-expense'}">
+                                    <i th:class="${tx.type.name() == 'INCOME' ? 'bi bi-arrow-down-circle' : 'bi bi-arrow-up-circle'}"></i>
+                                    <span th:text="${tx.type.displayName}"></span>
+                                </span>
+                            </td>
+                            <td th:text="${tx.category.name}"></td>
+                            <td th:text="${tx.description ?: '-'}"></td>
+                            <td th:class="${tx.type.name() == 'INCOME' ? 'amount income text-end' : 'amount expense text-end'}"
+                                th:text="${#numbers.formatDecimal(tx.amount, 1, 'COMMA', 0, 'POINT')} + '원'"></td>
+                            <td>
+                                <span class="member-badge">
+                                    <i class="bi bi-person-fill"></i>
+                                    <span th:text="${tx.member.name}"></span>
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="action-buttons justify-content-center">
+                                    <a th:href="@{/transactions/{id}/edit(id=${tx.id})}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form th:action="@{/transactions/{id}/delete(id=${tx.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('정말 삭제하시겠습니까?')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${transactions.isEmpty()}" class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <p>이번 달 등록된 거래 내역이 없습니다.</p>
+                <a th:href="@{/transactions/new(type='EXPENSE')}" class="btn btn-primary mt-3">
+                    <i class="bi bi-plus-circle me-1"></i>첫 거래 등록하기
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

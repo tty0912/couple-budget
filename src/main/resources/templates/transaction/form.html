@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head>
+    <title th:text="${isNew} ? '거래 등록' : '거래 수정'">거래 등록</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header">
+        <h1>
+            <i th:class="${isNew} ? 'bi bi-plus-square text-primary' : 'bi bi-pencil-square text-primary'"></i>
+            <span th:text="${isNew} ? '거래 등록' : '거래 수정'"></span>
+        </h1>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <form th:action="@{/transactions}" th:object="${transaction}" method="post">
+                        <input type="hidden" th:field="*{id}" th:if="${!isNew}">
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="type" class="form-label">
+                                    <i class="bi bi-arrow-left-right me-1"></i>구분
+                                </label>
+                                <select id="type" th:field="*{type}" class="form-select" required>
+                                    <option th:each="type : ${types}"
+                                            th:value="${type}"
+                                            th:text="${type.displayName}"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="date" class="form-label">
+                                    <i class="bi bi-calendar-event me-1"></i>날짜
+                                </label>
+                                <input type="date" id="date" th:field="*{date}" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="categoryId" class="form-label">
+                                    <i class="bi bi-tag me-1"></i>카테고리
+                                </label>
+                                <select id="categoryId" name="categoryId" class="form-select" required>
+                                    <option th:each="cat : ${categories}"
+                                            th:value="${cat.id}"
+                                            th:text="${cat.name}"
+                                            th:selected="${transaction.category != null and transaction.category.id == cat.id}"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="memberId" class="form-label">
+                                    <i class="bi bi-person me-1"></i>기록자
+                                </label>
+                                <select id="memberId" name="memberId" class="form-select" required>
+                                    <option th:each="member : ${members}"
+                                            th:value="${member.id}"
+                                            th:text="${member.name}"
+                                            th:selected="${transaction.member != null and transaction.member.id == member.id}"></option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="amount" class="form-label">
+                                <i class="bi bi-currency-exchange me-1"></i>금액
+                            </label>
+                            <div class="input-group">
+                                <input type="number" id="amount" th:field="*{amount}" class="form-control" min="0" step="1" required placeholder="0">
+                                <span class="input-group-text">원</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="description" class="form-label">
+                                <i class="bi bi-chat-text me-1"></i>내용 (선택)
+                            </label>
+                            <input type="text" id="description" th:field="*{description}" class="form-control" placeholder="메모를 입력하세요">
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-grow-1">
+                                <i class="bi bi-check-lg me-1"></i>저장
+                            </button>
+                            <a th:href="@{/transactions}" class="btn btn-secondary">
+                                <i class="bi bi-x-lg me-1"></i>취소
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="scripts">
+<script th:inline="javascript">
+    document.getElementById('type').addEventListener('change', function() {
+        const type = this.value;
+        fetch('/transactions/categories?type=' + type)
+            .then(response => response.json())
+            .then(categories => {
+                const select = document.getElementById('categoryId');
+                select.innerHTML = '';
+                categories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.id;
+                    option.textContent = cat.name;
+                    select.appendChild(option);
+                });
+            });
+    });
+</script>
+</th:block>
+</body>
+</html>

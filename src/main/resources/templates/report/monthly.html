@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head>
+    <title>월별 리포트</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header">
+        <h1><i class="bi bi-bar-chart-line text-primary"></i> 월별 리포트</h1>
+    </div>
+
+    <div class="month-nav">
+        <a th:href="@{/reports/monthly(year=${prevYear}, month=${prevMonth})}" class="btn btn-outline-primary">
+            <i class="bi bi-chevron-left"></i> 이전
+        </a>
+        <span class="current-month">
+            <i class="bi bi-calendar3 me-2"></i>
+            <span th:text="${year} + '년 ' + ${month} + '월'"></span>
+        </span>
+        <a th:href="@{/reports/monthly(year=${nextYear}, month=${nextMonth})}" class="btn btn-outline-primary">
+            다음 <i class="bi bi-chevron-right"></i>
+        </a>
+    </div>
+
+    <div class="summary-cards">
+        <div class="summary-card income">
+            <div class="card-icon">
+                <i class="bi bi-arrow-down-circle"></i>
+            </div>
+            <h3>총 수입</h3>
+            <p class="amount" th:text="${#numbers.formatDecimal(report.totalIncome, 1, 'COMMA', 0, 'POINT')} + '원'"></p>
+        </div>
+        <div class="summary-card expense">
+            <div class="card-icon">
+                <i class="bi bi-arrow-up-circle"></i>
+            </div>
+            <h3>총 지출</h3>
+            <p class="amount" th:text="${#numbers.formatDecimal(report.totalExpense, 1, 'COMMA', 0, 'POINT')} + '원'"></p>
+        </div>
+        <div class="summary-card" th:classappend="${report.balance.signum() >= 0} ? 'positive' : 'negative'">
+            <div class="card-icon">
+                <i class="bi bi-wallet2"></i>
+            </div>
+            <h3>이번 달 잔액</h3>
+            <p class="amount">
+                <span th:if="${report.balance.signum() > 0}">+</span>
+                <span th:text="${#numbers.formatDecimal(report.balance, 1, 'COMMA', 0, 'POINT')} + '원'"></span>
+            </p>
+        </div>
+    </div>
+
+    <div class="report-grid">
+        <div class="card">
+            <div class="card-header" style="border-left: 4px solid var(--success-color);">
+                <i class="bi bi-pie-chart text-success me-2"></i>카테고리별 수입
+            </div>
+            <div class="card-body p-0">
+                <div th:if="${!report.incomeByCategory.isEmpty()}">
+                    <table class="table mb-0">
+                        <tbody>
+                            <tr th:each="entry : ${report.incomeByCategory}">
+                                <td>
+                                    <i class="bi bi-tag-fill text-success me-2"></i>
+                                    <span th:text="${entry.key}"></span>
+                                </td>
+                                <td class="amount income text-end" th:text="${#numbers.formatDecimal(entry.value, 1, 'COMMA', 0, 'POINT')} + '원'"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${report.incomeByCategory.isEmpty()}" class="empty-state py-4">
+                    <i class="bi bi-inbox"></i>
+                    <p>데이터가 없습니다</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" style="border-left: 4px solid var(--danger-color);">
+                <i class="bi bi-pie-chart text-danger me-2"></i>카테고리별 지출
+            </div>
+            <div class="card-body p-0">
+                <div th:if="${!report.expenseByCategory.isEmpty()}">
+                    <table class="table mb-0">
+                        <tbody>
+                            <tr th:each="entry : ${report.expenseByCategory}">
+                                <td>
+                                    <i class="bi bi-tag-fill text-danger me-2"></i>
+                                    <span th:text="${entry.key}"></span>
+                                </td>
+                                <td class="amount expense text-end" th:text="${#numbers.formatDecimal(entry.value, 1, 'COMMA', 0, 'POINT')} + '원'"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${report.expenseByCategory.isEmpty()}" class="empty-state py-4">
+                    <i class="bi bi-inbox"></i>
+                    <p>데이터가 없습니다</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" style="border-left: 4px solid var(--info-color);">
+                <i class="bi bi-people text-info me-2"></i>기록자별 수입
+            </div>
+            <div class="card-body p-0">
+                <div th:if="${!report.incomeByMember.isEmpty()}">
+                    <table class="table mb-0">
+                        <tbody>
+                            <tr th:each="entry : ${report.incomeByMember}">
+                                <td>
+                                    <span class="member-badge">
+                                        <i class="bi bi-person-fill"></i>
+                                        <span th:text="${entry.key}"></span>
+                                    </span>
+                                </td>
+                                <td class="amount income text-end" th:text="${#numbers.formatDecimal(entry.value, 1, 'COMMA', 0, 'POINT')} + '원'"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${report.incomeByMember.isEmpty()}" class="empty-state py-4">
+                    <i class="bi bi-inbox"></i>
+                    <p>데이터가 없습니다</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" style="border-left: 4px solid var(--warning-color);">
+                <i class="bi bi-people text-warning me-2"></i>기록자별 지출
+            </div>
+            <div class="card-body p-0">
+                <div th:if="${!report.expenseByMember.isEmpty()}">
+                    <table class="table mb-0">
+                        <tbody>
+                            <tr th:each="entry : ${report.expenseByMember}">
+                                <td>
+                                    <span class="member-badge">
+                                        <i class="bi bi-person-fill"></i>
+                                        <span th:text="${entry.key}"></span>
+                                    </span>
+                                </td>
+                                <td class="amount expense text-end" th:text="${#numbers.formatDecimal(entry.value, 1, 'COMMA', 0, 'POINT')} + '원'"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${report.expenseByMember.isEmpty()}" class="empty-state py-4">
+                    <i class="bi bi-inbox"></i>
+                    <p>데이터가 없습니다</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
